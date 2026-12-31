@@ -26,7 +26,12 @@
 //========================================================================
 
 #include "internal.h"
+// Local change (Aesthetic): GLFW_NO_DEFAULT_GAMEPAD_MAPPINGS leaves out the built-in gamepad mapping database (about
+// 100 KB) for builds whose host reads no gamepad. Raw joystick input is unchanged, and glfwUpdateGamepadMappings still
+// adds mappings at run time. Without the macro GLFW behaves as released.
+#if !defined(GLFW_NO_DEFAULT_GAMEPAD_MAPPINGS)
 #include "mappings.h"
+#endif
 
 #include <assert.h>
 #include <float.h>
@@ -484,6 +489,7 @@ void _glfwInputJoystickHat(_GLFWjoystick* js, int hat, char value)
 //
 void _glfwInitGamepadMappings(void)
 {
+#if !defined(GLFW_NO_DEFAULT_GAMEPAD_MAPPINGS)
     size_t i;
     const size_t count = sizeof(_glfwDefaultMappings) / sizeof(char*);
     _glfw.mappings = _glfw_calloc(count, sizeof(_GLFWmapping));
@@ -493,6 +499,7 @@ void _glfwInitGamepadMappings(void)
         if (parseMapping(&_glfw.mappings[_glfw.mappingCount], _glfwDefaultMappings[i]))
             _glfw.mappingCount++;
     }
+#endif
 }
 
 // Returns an available joystick object with arrays and name allocated
